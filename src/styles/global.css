@@ -188,6 +188,23 @@ img {
   }
 }
 
+/* Short posts have no table of contents. */
+.article-grid:not(:has(.toc-desktop)) {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 840px;
+}
+.article-grid:not(:has(.toc-desktop)) .prose {
+  margin-inline: auto;
+  overflow-wrap: anywhere;
+}
+.linkedin-post {
+  display: block;
+  max-width: 100%;
+  margin: 2rem auto;
+  border: 0;
+  border-radius: 12px;
+}
+
 /* Table of Contents */
 .toc-desktop {
   display: none;
@@ -532,7 +549,7 @@ html { scroll-padding-bottom: 7rem; }
   .masthead:has(.orbit) h1 { font-size: 17vw; }
   .article-hero { padding-top: 1rem; }
   .article-meta-top { gap: .5rem; }
-  .feature img { max-height: 32vh; object-fit: cover; }
+  .feature img { max-height: 32vh; object-fit: contain; }
   .site-footer { padding-top: 5rem; }
 }
 @media (prefers-reduced-motion: reduce) {
