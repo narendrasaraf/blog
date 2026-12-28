@@ -6,6 +6,8 @@ const blog = defineCollection({
   loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/blog' }),
   schema: z.object({
     title: z.string(),
+    previewTitle: z.string().optional(),
+    excerpt: z.string().optional(),
     seoTitle: z.string().optional(),
     description: z.string(),
     pubDate: z.coerce.date(),

@@ -1,0 +1,50 @@
+---
+import { getCollection } from 'astro:content';
+import { getReadingTime } from '../utils/readingTime';
+
+const { archive = false } = Astro.props;
+const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+const date = new Intl.DateTimeFormat('en-US', {
+  month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC'
+});
+---
+
+<section class="container listing">
+  <div class="masthead">
+    <h1>{archive ? 'Archive' : 'Blog'}<span aria-hidden="true">.</span></h1>
+    {!archive && (
+      <svg class="orbit" viewBox="0 0 520 270" fill="none" aria-hidden="true">
+        <g transform="translate(260 135) rotate(-15)">
+          {Array.from({length: 74}, (_, i) => {
+            const t = i / 73;
+            return <ellipse cx={310 * (t - .5)} cy={32 * Math.sin(t * Math.PI * 2)}
+              rx="84" ry="92" transform={`rotate(${t * 160 - 80} ${310 * (t - .5)} ${32 * Math.sin(t * Math.PI * 2)})`}
+              stroke="white" stroke-width=".85" opacity={.06 + .62 * Math.sin(Math.PI * t)}/>;
+          })}
+        </g>
+      </svg>
+    )}
+  </div>
+  {!archive && <div class="section-label">Latest post</div>}
+  {posts.map(({id, data, body}, i) => {
+    const feature = !archive && i === 0;
+    return (
+      <article class:list={[feature ? 'feature' : 'entry']}>
+        {feature && data.coverImage && <img src={data.coverImage} alt={data.coverImageAlt ?? ''} />}
+        <div>
+          <div class="metadata">
+            <time datetime={data.pubDate.toISOString()}>{date.format(data.pubDate)}</time>
+            <span>{getReadingTime(body ?? '')} min read</span>
+          </div>
+          <h2><a href={`/blog/${id}/`}>{feature ? data.previewTitle ?? data.title : data.title}</a></h2>
+          {feature && <p>{data.excerpt ?? data.description}</p>}
+          {feature && <span class="read">Read post <span aria-hidden="true">→</span></span>}
+        </div>
+        {!feature && <span aria-hidden="true">↗</span>}
+      </article>
+    );
+  })}
+  {!posts.length && <p>No posts yet.</p>}
+</section>

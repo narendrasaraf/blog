@@ -78,7 +78,7 @@ const jsonLd = articleSchema
     <meta name="author" content={author} />
     {keywords.length > 0 && <meta name="keywords" content={keywords.join(', ')} />}
     <link rel="canonical" href={canonicalURL.toString()} />
-    <link rel="alternate" type="application/rss+xml" title="Narendra Saraf — Engineering & Research Blog" href="/rss.xml" />
+    <link rel="alternate" type="application/rss+xml" title="Narendra Saraf — Blog" href="/rss.xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -89,7 +89,7 @@ const jsonLd = articleSchema
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={ogImageURL.toString()} />
-    <meta property="og:site_name" content="Narendra Saraf" />
+    <meta property="og:site_name" content="Narendra Saraf — Blog" />
     {publishedTime && <meta property="article:published_time" content={publishedTime} />}
     {modifiedTime && <meta property="article:modified_time" content={modifiedTime} />}
     {author && type === 'article' && <meta property="article:author" content={author} />}
@@ -111,17 +111,13 @@ const jsonLd = articleSchema
           <span class="brand-last">SARAF</span>
           <span class="brand-dot" aria-hidden="true"></span>
         </a>
-        <nav class="site-nav" aria-label="Primary">
-          <a href="/">Home</a>
-          <a href="/blog/">Articles</a>
-          <a href="https://narendrasaraf.in" class="nav-portfolio-pill">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M9 14 4 9l5-5" />
-              <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11" />
-            </svg>
-            <span>Portfolio</span>
-          </a>
-        </nav>
+        <a class="feed" href="/rss.xml">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 4a16 16 0 0 1 16 16M4 11a9 9 0 0 1 9 9"/>
+            <circle cx="5" cy="19" r="1" fill="currentColor"/>
+          </svg>
+          RSS
+        </a>
       </div>
     </header>
 
@@ -129,16 +125,19 @@ const jsonLd = articleSchema
       <slot />
     </main>
 
-    <footer class="site-footer">
-      <div class="container site-footer-inner">
-        <span>&copy; {new Date().getFullYear()} Narendra Saraf. Engineering &amp; AI Research.</span>
-        <div class="footer-links">
-          <a href="https://narendrasaraf.in">narendrasaraf.in</a>
-          <a href="/blog/">All Articles</a>
-          <a href="/rss.xml">RSS Feed</a>
-          <a href="https://github.com/narendrasaraf/blog" target="_blank" rel="noopener noreferrer">Source</a>
-        </div>
-      </div>
+    <footer class="container site-footer">
+      <span>&copy; {new Date().getFullYear()} Narendra Saraf</span>
+      <a href="https://github.com/narendrasaraf/blog">GitHub ↗</a>
     </footer>
+    <nav class="dock" aria-label="Primary">
+      <a href="/" aria-current={Astro.url.pathname === '/' ? 'page' : undefined}>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 9 12 2l9 7v12h-6v-8H9v8H3Z"/>
+        </svg>
+        Blog
+      </a>
+      <a href="/blog/" aria-current={Astro.url.pathname === '/blog/' ? 'page' : undefined}>Archive</a>
+      <a href="https://narendrasaraf.in" class="portfolio">Portfolio ↗</a>
+    </nav>
   </body>
 </html>

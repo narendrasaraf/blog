@@ -4,9 +4,9 @@ import { getCollection } from 'astro:content';
 export async function GET(context) {
   const posts = await getCollection('blog', ({ data }) => !data.draft);
   return rss({
-    title: 'Narendra Saraf — Engineering & Research Blog',
+    title: 'Narendra Saraf — Blog',
     description:
-      'Technical articles on AI systems, NLP, affective computing, and software engineering.',
+      'New posts from Narendra Saraf’s personal blog.',
     site: context.site,
     items: posts.map((post) => ({
       title: post.data.title,
