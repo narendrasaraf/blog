@@ -1,0 +1,97 @@
+---
+title: "Launching My Portfolio: How I Built narendrasaraf.in"
+description: "A look inside my portfolio, from the 75 frames behind the opening scroll to the way GitHub Actions, S3 and CloudFront deliver each page."
+pubDate: 2026-06-15
+category: "Web Development"
+coverImage: "/images/portfolio-launch.png"
+coverImageAlt: "A blue and orange portrait from the middle of the portfolio’s opening animation."
+tags: ["Next.js", "React", "Canvas", "AWS"]
+keywords: ["Narendra Saraf", "portfolio architecture", "Next.js", "scroll animation", "GitHub Actions", "Amazon S3", "CloudFront"]
+---
+
+import PortfolioArchitecture from '../../layouts/PortfolioArchitecture.astro';
+
+My portfolio is live at [narendrasaraf.in](https://narendrasaraf.in/).
+
+Try scrolling halfway through the opening portrait, then stop. The image holds still. Scroll back a little and the movement reverses. The cover of this post is the frame you should see almost exactly halfway through that sequence.
+
+I wanted people to be able to explore the site at their own pace. For someone following a link to a project, that might mean skipping the introduction entirely. Those two ways of visiting shaped how I built the site. The homepage gives me room to experiment with motion, while every project has a page you can open and share directly.
+
+## What runs where
+
+I used Next.js 16 with the App Router, React 19, TypeScript and Tailwind CSS. The most consequential choice was **when to build the pages**. The information about me and my projects changes when I publish an update. It makes sense to generate that HTML once, during deployment.
+
+Next.js exports the pages, styles, JavaScript and public assets as files. Amazon S3 stores them, and CloudFront delivers them. Once the page reaches you, your browser handles the scroll animation, project filters and navigation. The GitHub and LeetCode dashboards make their own requests for fresher data.
+
+<PortfolioArchitecture />
+
+There’s no running Next.js server or portfolio database in that request path. The trade-off is that a change to a project description needs another build. For a site where I’m the only editor, that’s a reasonable price for keeping the hosting simple.
+
+## One project, several ways to find it
+
+Take [ChainDeFi](https://narendrasaraf.in/projects/chaindefi/). I can send you that link directly, you can find it by filtering the [project archive](https://narendrasaraf.in/projects/), or you can open it from the Vault, the quick-access panel in the navigation.
+
+All three views use the same project record. It holds the title, URL slug, descriptions, image, technology list and tags. A case study can also include architecture decisions, features and problems I ran into. TypeScript gives those records a common structure, so the archive and detail pages agree on what each field means.
+
+At build time, Next.js takes the ten project slugs and generates a page for each one. It also uses the project title and short description to prepare the page title, canonical URL and social preview metadata. On the homepage, structured data describes me and the website separately.
+
+In the browser, the archive builds its filter list from the tags already attached to projects. Selecting a tag narrows the list immediately. Adding a project with a new tag gives me the new filter on the next build without a separate menu update.
+
+## How the opening portrait follows the scroll
+
+The portrait is a sequence of **75 PNG images**, each 1,280 by 720 pixels. I draw one at a time on a two-dimensional HTML canvas. A video player would give me a timeline measured in seconds. Here, the useful measurement is how far you’ve moved through the introduction.
+
+The opening section is five screen heights tall. Inside it, a sticky canvas occupies one screen. That leaves four screen heights of travel while the portrait stays in place. On a screen 800 pixels tall, that’s about 3,200 pixels of scrolling.
+
+Framer Motion tracks progress through that section from zero to one. At the halfway point, the canvas selects the 38th image. Scrolling upward moves back through the same set. The text overlay reads the same progress value, so I can align a change in the typography with a particular part of the portrait.
+
+During the final 15% of the scroll, the canvas shrinks and its corners round off. It ends at 55% of its original scale on desktop and 85% on mobile. Keeping more of the image on a phone helps the face remain visible as the next section comes into view.
+
+### What happens when you scroll faster than the images load?
+
+The original sequence adds up to **60.2 MB**. That’s the combined size of the files, before accounting for browser caching. It’s the biggest cost of this design.
+
+I request the first image on its own. As soon as it loads, the browser can draw the opening pose and start requesting the other 74. The loading screen counts completed images and begins its exit after 15 have loaded. Those 15 can arrive out of order.
+
+Imagine you jump to frame 38 while only frames 1 through 20 are available. The renderer works backward from the requested position until it finds an image it can draw. You’ll see frame 20 in that example. It can look like a brief pause, but you keep a picture on screen while the other frames arrive.
+
+That strategy changes how soon you can start scrolling. **It still downloads the whole sequence.** On a slow connection, the next improvement I’d test is a smaller set of images for phones. I’d compare the first visible portrait, the amount transferred and how often a quick scroll has to reuse an earlier frame.
+
+### Keeping the portrait sharp
+
+The size of the canvas on the page and the number of pixels it can draw are separate. A canvas that occupies 390 CSS pixels across a phone with a device pixel ratio of three gets a drawing surface 1,170 pixels wide.
+
+I keep the crop calculations in CSS pixels and scale the drawing surface for the display. When the window changes size, I reset that scale and redraw the current frame. The image fills the available space, with a centered crop on narrow screens. The source image still sets the upper limit on detail, especially when a landscape frame fills a tall phone.
+
+## Navigation and the Vault
+
+The shared layout owns the name mark, floating navigation, scroll indicator and Vault. The individual pages supply the content between them. That gives me one place to handle a small but awkward interaction. If you open the Vault halfway down the homepage and scroll inside it, the portrait behind it should stay where you left it.
+
+I keep the Vault’s open state in React context so the navigation and overlay can coordinate. Opening the panel pauses Lenis, the smooth-scrolling layer. Closing it resumes scrolling, and Escape closes the panel too. The Vault shows the first five projects from the catalog, with the archive available for the full collection.
+
+The browser loads Lenis, GSAP and ScrollTrigger after the page mounts. The layout can render its children while those libraries load. Framer Motion handles the portrait’s progress and the overlay transitions. Keeping the text in HTML also means you can select it and follow links independently of the canvas.
+
+## What happens when an API is unavailable?
+
+The [GitHub page](https://narendrasaraf.in/github/) requests my public profile and repositories from GitHub. A visitor can hit an API rate limit even when the portfolio itself is working. In that case the page can show bundled profile and repository data, with a notice that it’s using a fallback.
+
+The [LeetCode dashboard](https://narendrasaraf.in/leetcode/) uses a third-party API. It requests the profile, solved problems, contest results and activity calendar in parallel. Each request has an eight-second timeout. If the group fails, the dashboard can show a local snapshot. The numbers may be older, but an unavailable statistics service doesn’t prevent anyone from reading a case study or opening my résumé.
+
+That’s where I drew the line between published content and live data. The project descriptions are things I write and review. The activity numbers can change while I’m away from the site.
+
+## From a push to a live page
+
+A push to the main branch starts a GitHub Actions workflow. Here’s what happens when I publish a change.
+
+1. **Build.** An Ubuntu runner sets up Node.js 20, installs the dependencies and runs the Next.js production build. The static export includes the generated pages, JavaScript bundles, styles, images and résumé.
+2. **Upload.** The workflow synchronizes the export with Amazon S3. It also removes files that disappeared from the build. That makes the contents of the export important, since an accidentally omitted asset can disappear from the live site too.
+3. **Refresh.** After the upload, the workflow asks CloudFront to invalidate the cached paths. This matters when a page keeps its URL but now points to a different set of assets.
+4. **Serve.** When you open a page, CloudFront checks its cache. On a miss, it retrieves the file from S3 and returns it to your browser. Later requests can reuse the cached copy.
+
+There’s a small hosting detail worth calling out. With trailing slashes enabled, Next.js exports a project as an index document inside its own directory. A fresh visit to a project URL needs the hosting layer to resolve that directory to its index document. Clicking around inside an already loaded React app can hide a mistake here. A useful deployment check is to paste a project link into a fresh tab and reload it.
+
+## Where to start
+
+If you have a minute, [open the homepage](https://narendrasaraf.in/) and try moving back and forth through the portrait. If you’re here for the work, [go straight to the projects](https://narendrasaraf.in/projects/).
+
+I’d especially like to hear how the opening feels on your phone. If the picture pauses while you’re scrolling, tell me which device you used and where it happened. That’s the part I want to improve next.
