@@ -27,24 +27,26 @@ const date = new Intl.DateTimeFormat('en-US', {
       </svg>
     )}
   </div>
-  {!archive && <div class="section-label">Latest post</div>}
-  {posts.map(({id, data, body}, i) => {
-    const feature = !archive && i === 0;
-    return (
-      <article class:list={[feature ? 'feature' : 'entry']}>
-        {feature && data.coverImage && <img src={data.coverImage} alt={data.coverImageAlt ?? ''} />}
-        <div>
-          <div class="metadata">
-            <time datetime={data.pubDate.toISOString()}>{date.format(data.pubDate)}</time>
-            <span>{getReadingTime(body ?? '')} min read</span>
-          </div>
-          <h2><a href={`/blog/${id}/`}>{feature ? data.previewTitle ?? data.title : data.title}</a></h2>
-          {feature && <p>{data.excerpt ?? data.description}</p>}
-          {feature && <span class="read">Read post <span aria-hidden="true">→</span></span>}
+  {!archive && <div class="section-label">Latest posts</div>}
+  {posts.map(({id, data, body}, i) => (
+    <article class="feature">
+      {data.coverImage && (
+        <img
+          src={data.coverImage}
+          alt={data.coverImageAlt ?? ''}
+          loading={i === 0 ? 'eager' : 'lazy'}
+        />
+      )}
+      <div>
+        <div class="metadata">
+          <time datetime={data.pubDate.toISOString()}>{date.format(data.pubDate)}</time>
+          <span>{getReadingTime(body ?? '')} min read</span>
         </div>
-        {!feature && <span aria-hidden="true">↗</span>}
-      </article>
-    );
-  })}
+        <h2><a href={`/blog/${id}/`}>{archive ? data.title : data.previewTitle ?? data.title}</a></h2>
+        <p>{data.excerpt ?? data.description}</p>
+        <span class="read">Read post <span aria-hidden="true">→</span></span>
+      </div>
+    </article>
+  ))}
   {!posts.length && <p>No posts yet.</p>}
 </section>
